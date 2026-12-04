@@ -9,7 +9,8 @@ import datetime
 
 from . import render
 from .ics import build_ics
-from .service import InputError, next_good_hour, tra_cuu, tra_cuu_range
+from .service import (InputError, next_good_hour, tim_gio, tra_cuu,
+                      tra_cuu_range)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -85,12 +86,41 @@ class Handler(BaseHTTPRequestHandler):
                                              ics_query=parsed.query, nxt=nxt))
             return
 
-        if path == "/lich.ics":
+        if path == "/tim":
             params = urllib.parse.parse_qs(parsed.query)
+            q = (params.get("q", [""])[0]).strip()
             tu = (params.get("tu", [""])[0]).strip()
             den = (params.get("den", [""])[0]).strip()
             try:
-                tieu_de, filtered = tra_cuu_range(tu, den)
+                tieu_de, filtered, co_thuong = tim_gio(q, tu, den)
+            except InputError as e:
+                self._send(render.render_index(error=str(e)))
+                return
+            except (urllib.error.URLError, urllib.error.HTTPError):
+                self._send(render.render_index(
+                    error="Không tải được dữ liệu từ lich.vutrungu.com. "
+                          "Kiểm tra kết nối mạng rồi thử lại."))
+                return
+            try:
+                nxt = next_good_hour(datetime.datetime.now())
+            except (urllib.error.URLError, urllib.error.HTTPError):
+                nxt = None
+            empty = f'Không tìm thấy giờ nào khớp "{q}" trong khoảng đã chọn.'
+            self._send(render.render_results(
+                tieu_de, filtered, ics_query=parsed.query, nxt=nxt,
+                co_gio_thuong=co_thuong, empty_msg=empty))
+            return
+
+        if path == "/lich.ics":
+            params = urllib.parse.parse_qs(parsed.query)
+            q = (params.get("q", [""])[0]).strip()
+            tu = (params.get("tu", [""])[0]).strip()
+            den = (params.get("den", [""])[0]).strip()
+            try:
+                if q:                          # xuất kết quả tìm
+                    tieu_de, filtered, _ = tim_gio(q, tu, den)
+                else:
+                    tieu_de, filtered = tra_cuu_range(tu, den)
             except InputError as e:
                 self._send(render.render_index(error=str(e)))
                 return

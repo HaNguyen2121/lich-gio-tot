@@ -11,6 +11,9 @@ Tính năng:
 - **Âm lịch** + **Can-Chi** ngày & giờ.
 - **Rê chuột vào tên quẻ** để xem **dịch tượng + ý nghĩa** (học Dịch) — dữ liệu 64 quẻ
   nhúng sẵn trong `giotot/dichtuong.py`.
+- **Tìm một giờ cụ thể** (`/tim`): gõ cặp quẻ (vd *Bí - Di*) hoặc một quẻ (vd *Đỉnh*) để
+  xem rơi vào những ngày/giờ nào trong khoảng — gồm cả **giờ tốt** (tô màu Top) lẫn
+  **giờ thường** (màu xám).
 - Bộ lọc *Chỉ Top 1* / *Ẩn hào Huyền Vũ*.
 - **Xuất .ics** để nạp vào Google Calendar / Lịch điện thoại (mỗi giờ tốt là 1 sự
   kiện có nhắc trước 10 phút).

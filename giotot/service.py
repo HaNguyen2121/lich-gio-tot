@@ -6,6 +6,7 @@ import re
 
 from .fetch import get_month_html
 from .matching import loc_thang
+from .normalize import chuan_hoa
 from .parse import hour_window, parse_month
 
 
@@ -86,6 +87,91 @@ def tra_cuu_range(tu_iso: str, den_iso: str):
         ket_qua.extend(d for d in days if tu <= d["date"] <= den)
     ket_qua.sort(key=lambda d: d["date"])
     return (_range_title(tu, den), ket_qua)
+
+
+def _parse_que_query(q: str):
+    """Tách chuỗi tìm -> danh sách tên quẻ đã chuẩn hoá (1 hoặc 2 phần tử)."""
+    parts = [chuan_hoa(p) for p in re.split(r"[-–—/]", q or "") if p.strip()]
+    return parts[:2]
+
+
+def _gio_khop(parts, g) -> bool:
+    """Giờ g có khớp truy vấn không (2 phần = cặp quẻ có thứ tự; 1 phần = 1 quẻ)."""
+    q1, q2 = chuan_hoa(g["que1"]), chuan_hoa(g["que2"])
+    if len(parts) >= 2:
+        return q1 == parts[0] and q2 == parts[1]
+    return parts and parts[0] in (q1, q2)
+
+
+# Suy loại ngày từ quái thượng của quẻ đầu
+_ELEM_LOAI = {"THIÊN": "Thiên", "TRẠCH": "Trạch", "HỎA": "Hỏa", "LÔI": "Lôi",
+              "PHONG": "Phong", "THỦY": "Thủy", "SƠN": "Sơn", "ĐỊA": "Địa"}
+_THUAN_LOAI = {"KIỀN": "Thiên", "ĐOÀI": "Trạch", "LY": "Hỏa", "CHẤN": "Lôi",
+               "TỐN": "Phong", "KHẢM": "Thủy", "CẤN": "Sơn", "KHÔN": "Địa"}
+
+
+def _loai_ngay_cua(que1: str):
+    """Loại ngày suy từ quái thượng của quẻ đầu (vd 'Hằng' -> 'Lôi')."""
+    from .dichtuong import DICH_TUONG
+    d = DICH_TUONG.get(chuan_hoa(que1))
+    if not d:
+        return None
+    words = d["ten"].split(":")[0].split()
+    if words and words[0] == "THUẦN" and len(words) > 1:
+        return _THUAN_LOAI.get(chuan_hoa(words[1]))
+    return _ELEM_LOAI.get(chuan_hoa(words[0])) if words else None
+
+
+def tim_gio(q: str, tu_iso: str, den_iso: str):
+    """Tìm MỌI giờ (cả giờ tốt lẫn giờ thường) khớp truy vấn trong khoảng ngày.
+
+    Truy vấn: 2 phần = cặp quẻ có thứ tự; 1 phần = 1 quẻ (khớp quẻ1 hoặc quẻ2).
+    Giờ tốt được gắn loai_ngay + tier (Top); giờ thường có tier rỗng.
+    Trả về (tieu_de, danh sách ngày) — mỗi ngày chỉ giữ các giờ khớp.
+    """
+    from .reference import LOOKUP
+    from .matching import HUYEN_VU
+
+    parts = _parse_que_query(q)
+    if not parts:
+        raise InputError("Hãy nhập tên quẻ cần tìm (vd 'Bí - Di' hoặc 'Đỉnh').")
+    tu = _parse_iso_date(tu_iso)
+    den = _parse_iso_date(den_iso)
+    if tu > den:
+        tu, den = den, tu
+    if (den - tu).days > 366:
+        raise InputError("Khoảng tìm tối đa 1 năm.")
+
+    ket_qua = []
+    co_gio_thuong = False
+    for yy, mm in _iter_months(tu, den):
+        days = parse_month(get_month_html(yy, mm), yy, mm)
+        for d in days:
+            if not (tu <= d["date"] <= den):
+                continue
+            loai = _loai_ngay_cua(d["gio"][0]["que1"]) if d["gio"] else None
+            khop = []
+            for g in d["gio"]:                       # quét CẢ 12 giờ
+                if not _gio_khop(parts, g):
+                    continue
+                hit = LOOKUP.get((chuan_hoa(g["que1"]), chuan_hoa(g["que2"])))
+                gg = {
+                    **g,
+                    "loai_ngay": loai or "",
+                    "tier": hit["tier"] if hit else "",
+                    "huyen_vu": chuan_hoa(g["luc_thu"]) == HUYEN_VU,
+                }
+                if not hit:
+                    co_gio_thuong = True
+                khop.append(gg)
+            if khop:
+                ket_qua.append({**d, "gio_tot": khop})
+    ket_qua.sort(key=lambda d: d["date"])
+
+    nhan = " – ".join(p.title() for p in parts)
+    khoang = (f"{tu.day:02d}/{tu.month:02d}/{tu.year} – "
+              f"{den.day:02d}/{den.month:02d}/{den.year}")
+    return (f'Tìm "{nhan}" · {khoang}', ket_qua, co_gio_thuong)
 
 
 def parse_query(q: str):

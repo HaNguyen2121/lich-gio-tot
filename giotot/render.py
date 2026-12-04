@@ -45,6 +45,7 @@ button.secondary { background:#455a64; }
        font-size:12px; font-weight:700; }
 .badge.top1 { background:var(--top1); }
 .badge.top2 { background:var(--top2); }
+.badge.thuong { background:#90a4ae; }
 .day { background:#fff; border:1px solid #e0e4e8; border-radius:12px;
        margin:14px 0; overflow:hidden; }
 .day > .head { background:#e8f5e9; padding:11px 16px; font-weight:700; font-size:15px;
@@ -56,6 +57,8 @@ button.secondary { background:#455a64; }
 .gio .time { font-weight:700; min-width:78px; }
 .gio.top1 .time { color:var(--top1); }
 .gio.top2 .time { color:var(--top2); }
+.gio.thuong .time { color:#90a4ae; font-weight:600; }
+.gio.hv.thuong .time { color:#b0bec5; }
 .gio .que { flex:1; font-size:15px; }
 .gio .luc { color:#78909c; font-size:13px; }
 .gio .tag { font-size:11px; color:#90a4ae; }
@@ -166,6 +169,8 @@ def render_index(error=None):
     first = today.replace(day=1).strftime("%Y-%m-%d")
     last_day = calendar.monthrange(today.year, today.month)[1]
     last = today.replace(day=last_day).strftime("%Y-%m-%d")
+    tim_tu = today.strftime("%Y-%m-%d")
+    tim_den = (today + datetime.timedelta(days=182)).strftime("%Y-%m-%d")
     body = f"""
 <h1>Giờ tốt theo Dịch lý Việt Nam</h1>
 <div class="sub">Chọn khoảng ngày để xem các giờ có thể động dụng.</div>
@@ -186,6 +191,30 @@ def render_index(error=None):
     • Xem <b>1 ngày</b>: để <i>Từ ngày</i> = <i>Đến ngày</i>.<br>
     • Xem <b>cả tháng</b>: chọn từ ngày 1 đến ngày cuối tháng (đang điền sẵn).<br>
     • Hoặc chọn một khoảng bất kỳ (tối đa 1 năm).
+  </div>
+</div>
+
+<div class="sub" style="margin-top:22px">Hoặc tìm một giờ cụ thể (cả giờ tốt lẫn giờ thường).</div>
+<div class="card">
+  <form class="row" action="/tim" method="get">
+    <div style="flex:1 1 220px">
+      <label>🔍 Tìm giờ (cặp quẻ hoặc một quẻ)</label>
+      <input type="text" name="q" placeholder="Bí - Di   hoặc   Đỉnh" style="width:100%">
+    </div>
+    <div>
+      <label>Từ ngày</label>
+      <input type="date" name="tu" value="{tim_tu}">
+    </div>
+    <div>
+      <label>Đến ngày</label>
+      <input type="date" name="den" value="{tim_den}">
+    </div>
+    <button type="submit">Tìm</button>
+  </form>
+  <div class="hint" style="margin-top:12px">
+    • Gõ <b>cặp quẻ</b> (vd <b>Bí - Di</b>) để tìm đúng cặp đó, hoặc <b>một quẻ</b>
+      (vd <b>Đỉnh</b>) để tìm mọi giờ có quẻ đó.<br>
+    • Kết quả gồm cả <b>giờ tốt</b> (tô màu Top) và <b>giờ thường</b> (màu xám).
   </div>
 </div>
 {err}
@@ -213,15 +242,18 @@ def _lt_span(ten):
 
 
 def _render_gio(g, next_key=None, day_key=None):
-    cls = g["tier"] + (" hv" if g.get("huyen_vu") else "")
+    # tier rỗng = giờ thường (không phải giờ tốt) -> lớp "thuong" (màu xám)
+    cls = (g["tier"] or "thuong") + (" hv" if g.get("huyen_vu") else "")
     if next_key and day_key and f"{day_key}|{g['chi']}" == next_key:
         cls += " next"
     que = f'{_que_span(g["que1"])} – {_que_span(g["que2"])}'
+    loai = g.get("loai_ngay") or ""
+    tag_loai = f" · Ngày {_esc(loai)}" if loai else ""
     return f"""<div class="gio {cls}">
   <span class="time">{_esc(g['khung_gio'])}</span>
   <span class="que">{que}
        <span class="luc">· {_lt_span(g['luc_thu'])}</span></span>
-  <span class="tag">{_esc(g['canchi'])} · Ngày {_esc(g['loai_ngay'])}</span>
+  <span class="tag">{_esc(g['canchi'])}{tag_loai}</span>
 </div>"""
 
 
@@ -253,7 +285,8 @@ def _banner(nxt):
             f'{when} · {que} · {tier}{hv}</div>')
 
 
-def render_results(tieu_de, filtered_days, ics_query="", nxt=None):
+def render_results(tieu_de, filtered_days, ics_query="", nxt=None,
+                   co_gio_thuong=False, empty_msg=None):
     today = datetime.date.today()
     next_key = nxt[0] if nxt else None
 
@@ -276,17 +309,20 @@ def render_results(tieu_de, filtered_days, ics_query="", nxt=None):
 <div class="filters no-print">
   <label><input type="checkbox" id="f-hidehv"> Ẩn hào Huyền Vũ</label>
 </div>"""
-    legend = """
+    thuong_item = ('\n  <span><span class="badge thuong">giờ</span> '
+                   'giờ thường (không phải giờ tốt)</span>') if co_gio_thuong else ""
+    legend = f"""
 <div class="legend">
   <span><span class="badge top1">Top 1</span> ưu tiên cao</span>
-  <span><span class="badge top2">Top 2</span> ưu tiên vừa</span>
+  <span><span class="badge top2">Top 2</span> ưu tiên vừa</span>{thuong_item}
   <span><span class="swatch"></span> hào Huyền Vũ · không nên động, hợp cúng kiếng</span>
 </div>"""
     if filtered_days:
         days_html = "".join(_render_day(n, today, next_key) for n in filtered_days)
     else:
-        days_html = ('<div class="empty">Không có giờ tốt nào phù hợp danh sách '
-                     'trong khoảng đã chọn.</div>')
+        days_html = (f'<div class="empty">{_esc(empty_msg)}</div>' if empty_msg
+                     else '<div class="empty">Không có giờ tốt nào phù hợp danh '
+                          'sách trong khoảng đã chọn.</div>')
     note = """
 <div class="note">Nguồn quẻ theo giờ: lich.vutrungu.com.</div>"""
     script = """
