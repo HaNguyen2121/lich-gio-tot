@@ -308,12 +308,10 @@ def render_results(tieu_de, filtered_days, ics_query="", nxt=None,
 <div class="filters no-print">
   <label><input type="checkbox" id="f-hidehv"> Ẩn hào Huyền Vũ</label>
 </div>"""
-    thuong_item = ('\n  <span><span class="badge thuong">giờ</span> '
-                   'giờ thường</span>') if co_gio_thuong else ""
     legend = f"""
 <div class="legend">
   <span><span class="badge top1">Top 1</span> ưu tiên cao</span>
-  <span><span class="badge top2">Top 2</span> ưu tiên vừa</span>{thuong_item}
+  <span><span class="badge top2">Top 2</span> ưu tiên vừa</span>
   <span><span class="swatch"></span> hào Huyền Vũ · không nên động, hợp cúng kiếng</span>
 </div>"""
     if filtered_days:
