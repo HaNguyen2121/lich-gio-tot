@@ -213,8 +213,7 @@ def render_index(error=None):
   </form>
   <div class="hint" style="margin-top:12px">
     • Gõ <b>cặp quẻ</b> (vd <b>Bí - Di</b>) để tìm đúng cặp đó, hoặc <b>một quẻ</b>
-      (vd <b>Đỉnh</b>) để tìm mọi giờ có quẻ đó.<br>
-    • Kết quả gồm cả <b>giờ tốt</b> (tô màu Top) và <b>giờ thường</b> (màu xám).
+      (vd <b>Đỉnh</b>) để tìm mọi giờ có quẻ đó.
   </div>
 </div>
 {err}
