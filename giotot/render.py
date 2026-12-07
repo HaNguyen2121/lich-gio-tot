@@ -194,7 +194,7 @@ def render_index(error=None):
   </div>
 </div>
 
-<div class="sub" style="margin-top:22px">Hoặc tìm một giờ cụ thể (cả giờ tốt lẫn giờ thường).</div>
+<div class="sub" style="margin-top:22px">Hoặc tìm một giờ cụ thể.</div>
 <div class="card">
   <form class="row" action="/tim" method="get">
     <div style="flex:1 1 220px">
@@ -310,7 +310,7 @@ def render_results(tieu_de, filtered_days, ics_query="", nxt=None,
   <label><input type="checkbox" id="f-hidehv"> Ẩn hào Huyền Vũ</label>
 </div>"""
     thuong_item = ('\n  <span><span class="badge thuong">giờ</span> '
-                   'giờ thường (không phải giờ tốt)</span>') if co_gio_thuong else ""
+                   'giờ thường</span>') if co_gio_thuong else ""
     legend = f"""
 <div class="legend">
   <span><span class="badge top1">Top 1</span> ưu tiên cao</span>
