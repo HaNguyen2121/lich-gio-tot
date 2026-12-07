@@ -1,6 +1,6 @@
 # Báo cáo hoàn thành — App Giờ tốt theo Dịch lý Việt Nam
 
-_Cập nhật: 21/09/2026 · Repo: https://github.com/HaNguyen2121/lich-gio-tot_
+_Cập nhật: 07/12/2026 · Repo: https://github.com/HaNguyen2121/lich-gio-tot_
 
 Tài liệu ghi nhận toàn bộ **lỗi đã xử lý** (nguyên nhân + cách khắc phục) và **các
 thay đổi/tính năng** của app từ lúc khởi tạo đến nay.
@@ -54,6 +54,11 @@ Có thể **In/Lưu PDF** và **xuất lịch .ics**.
 | `a6588b0` | 04/08 | Hướng dẫn + script cài đặt cho **Windows** (Task Scheduler) |
 | `8ec42c2` | 12/08 | Bổ sung giờ tốt **Thái-Nhu** (Địa/Top1) và **Bí-Di** (Sơn/Top2 — thêm loại Ngày Sơn) |
 | `4259c91` | 21/09 | **Sửa lỗi ERR_EMPTY_RESPONSE** (xem mục lỗi #11) |
+| `a0bec5c` | 29/09 | **Dịch vụ nền tự hồi phục**: chạy trong vòng lặp bash retry (xem mục lỗi #12) |
+| `9eb1992` | 29/09 | Bổ sung giờ tốt Top 2: **Bí-Gia Nhân** (Sơn), **Gia Nhân-Bí** (Phong) |
+| `ea26c2b` | 30/09 | **Sửa ERR_CONNECTION_REFUSED do iCloud offload** file mã nguồn (xem mục lỗi #13) |
+| `173517e` | 04/12 | **Tính năng tìm giờ cụ thể** (`/tim`): gõ cặp quẻ hoặc một quẻ → mọi ngày/giờ khớp |
+| `f479b9c`…`538073b` | 07/12 | Gọn wording ô tìm (bỏ chú thích thừa) |
 
 ### Ngoài ra (các tinh chỉnh trong quá trình làm, gộp vào các commit trên)
 
@@ -64,7 +69,11 @@ Có thể **In/Lưu PDF** và **xuất lịch .ics**.
 - **Banner "Giờ tốt sắp tới"** + tô sáng ngày hôm nay; bộ lọc **Ẩn hào Huyền Vũ**.
 - **Xuất .ics**: mỗi giờ tốt = 1 sự kiện lịch, **nhắc trước 10 phút**.
 - **Danh sách giờ tốt** giờ đủ **cả 8 loại ngày** (Thiên, Trạch, Hỏa, Lôi, Phong, Thủy, Địa, Sơn).
+- **Tìm giờ cụ thể** (`/tim`): gõ **cặp quẻ có thứ tự** (vd *Bí - Di*) hoặc **một quẻ** (vd *Đỉnh*)
+  → liệt kê mọi ngày/giờ khớp trong khoảng. Quét **cả 12 khung giờ** nên tìm được **cả giờ tốt
+  lẫn giờ thường**; giờ tốt tô màu Top + gắn loại ngày (suy từ quái thượng của quẻ đầu), giờ thường để màu xám. Kết quả tìm cũng xuất được **.ics**.
 - **Vị trí project**: chuyển sang `~/Documents/Personal/Applications/Gio-tot-Dich-ly` và đưa lên **GitHub**.
+  (Khuyến nghị cài ở thư mục **không đồng bộ đám mây** như `~/Applications` để tránh lỗi offload — xem mục lỗi #13.)
 
 ---
 
@@ -74,7 +83,7 @@ Có thể **In/Lưu PDF** và **xuất lịch .ics**.
 Gio-tot-Dich-ly/
   giotot/
     __main__.py   # python -m giotot
-    server.py     # HTTP server (route /, /ket-qua, /lich.ics) + chặn double-instance
+    server.py     # HTTP server (route /, /ket-qua, /tim, /lich.ics) + chặn double-instance
     fetch.py      # tải vutrungu + cache atomic + retry
     parse.py      # parse bảng quẻ; âm lịch; Can-Chi; hour_window (giờ Tý)
     reference.py  # 8 loại ngày, cặp quẻ Top 1/Top 2
@@ -82,7 +91,7 @@ Gio-tot-Dich-ly/
     matching.py   # lọc giờ tốt; cờ Huyền Vũ
     amlich.py     # dương→âm lịch + Can-Chi (offline)
     dichtuong.py  # dịch tượng 64 quẻ (+ hào) + 6 lục thú
-    service.py    # tra_cuu_range, next_good_hour
+    service.py    # tra_cuu_range, next_good_hour, tim_gio (tìm giờ cụ thể)
     ics.py        # sinh file .ics
     render.py     # HTML/CSS/JS (trang chủ + kết quả + tooltip)
   deploy/         # script cài/gỡ dịch vụ (macOS .sh, Windows .ps1) + plist mẫu
