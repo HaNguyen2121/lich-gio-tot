@@ -1,0 +1,105 @@
+:root { --top1:#c62828; --top2:#1565c0; --green:#13a923; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+       margin: 0; background:#f4f6f8; color:#1a1a1a;
+       -webkit-text-size-adjust:100%; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 24px 18px 60px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+.sub { color:#607d8b; font-size:13px; margin-bottom:20px; }
+.card { background:#fff; border:1px solid #e0e4e8; border-radius:12px; padding:18px;
+        margin-bottom:16px; }
+form.row { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin:0; }
+label { display:block; font-size:12px; color:#546e7a; margin-bottom:6px; font-weight:600; }
+input[type=text], input[type=date] {
+       font-size:16px; padding:10px 12px; border:1px solid #cfd8dc;
+       border-radius:8px; width:220px; background:#fff; color:#1a1a1a; }
+button { font-size:15px; font-weight:600; padding:10px 18px; border:0; border-radius:8px;
+       background:var(--green); color:#fff; cursor:pointer; }
+.icon-btn { width:40px; height:40px; padding:0; border-radius:8px; background:#455a64;
+       color:#fff; display:inline-flex; align-items:center; justify-content:center;
+       cursor:pointer; border:0; }
+.icon-btn:hover { background:#37474f; }
+.icon-btn svg { width:20px; height:20px; }
+.hint { font-size:12px; color:#78909c; margin-top:10px; line-height:1.6; }
+.err { color:#c62828; font-size:13px; margin-top:10px; }
+.legend { display:flex; gap:14px; flex-wrap:wrap; margin:18px 0; font-size:13px; }
+.badge { display:inline-block; padding:2px 9px; border-radius:20px; color:#fff;
+       font-size:12px; font-weight:700; }
+.badge.top1 { background:var(--top1); }
+.badge.top2 { background:var(--top2); }
+.swatch { display:inline-block; width:26px; height:14px; border-radius:4px;
+       background:#263238; vertical-align:middle; }
+.chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+.chip { text-decoration:none; font-size:13px; font-weight:600; color:var(--green);
+       border:1px solid #b7e0bd; background:#f1faf2; padding:7px 14px; border-radius:20px;
+       cursor:pointer; }
+.chip:hover, .chip.active { background:var(--green); color:#fff; border-color:var(--green); }
+.day { background:#fff; border:1px solid #e0e4e8; border-radius:12px;
+       margin:14px 0; overflow:hidden; }
+.day > .head { background:#e8f5e9; padding:11px 16px; font-weight:700; font-size:15px;
+       border-bottom:1px solid #d7e6d9; }
+.day > .head .lunar { color:#607d8b; font-weight:500; font-size:13px; }
+.gio { padding:9px 16px; border-bottom:1px solid #f0f2f4; display:flex;
+       gap:12px; align-items:baseline; }
+.gio:last-child { border-bottom:0; }
+.gio .time { font-weight:700; min-width:78px; }
+.gio.top1 .time { color:var(--top1); }
+.gio.top2 .time { color:var(--top2); }
+.gio.thuong .time { color:#90a4ae; font-weight:600; }
+.gio.hv.thuong .time { color:#b0bec5; }
+.gio .que { flex:1; font-size:15px; }
+.gio .luc { color:#78909c; font-size:13px; }
+.gio .tag { font-size:11px; color:#90a4ae; }
+.gio.hv { background:#263238; }
+.gio.hv .que { color:#eceff1; }
+.gio.hv .luc { color:#ffab91; }
+.gio.hv .tag { color:#b0bec5; }
+.gio.hv.top1 .time { color:#ff8a80; }
+.gio.hv.top2 .time { color:#82b1ff; }
+.empty { background:#fff; border:1px dashed #cfd8dc; border-radius:12px;
+       padding:26px; text-align:center; color:#78909c; }
+.note { font-size:12px; color:#90a4ae; margin-top:18px; line-height:1.6; }
+.toolbar { display:flex; gap:10px; margin:6px 0 4px; align-items:center; }
+.btn-sm { text-decoration:none; font-size:13px; font-weight:600; color:#fff;
+       background:#455a64; padding:8px 12px; border-radius:8px; cursor:pointer; border:0; }
+.btn-sm:hover { background:#37474f; }
+.banner { background:var(--green); color:#fff; border-radius:10px; padding:11px 16px;
+       margin:14px 0 4px; font-size:15px; }
+.banner .lbl { font-weight:700; background:rgba(255,255,255,.22);
+       padding:2px 9px; border-radius:20px; margin-right:8px; }
+.banner-muted { background:#eceff1; color:#607d8b; font-size:14px; }
+.filters { display:flex; gap:18px; margin:10px 0 2px; font-size:14px; color:#455a64; }
+.filters label { font-weight:500; cursor:pointer; display:inline; margin:0; }
+.filters input { vertical-align:middle; margin-right:5px; }
+.day.today { border-color:var(--green); box-shadow:0 0 0 2px rgba(19,169,35,.18); }
+.day.today > .head { background:#d7f2da; }
+.today-tag { background:var(--green); color:#fff; font-size:10px; font-weight:700;
+       padding:2px 7px; border-radius:20px; margin-left:6px; vertical-align:middle; }
+.gio.next { box-shadow:inset 3px 0 0 var(--green); }
+.gio.next.hv { box-shadow:inset 3px 0 0 #7CFC98; }
+.qn, .lt { border-bottom:1px dotted currentColor; cursor:help; }
+#tip { position:fixed; z-index:9999; max-width:340px; background:#263238; color:#eceff1;
+       padding:11px 13px; border-radius:9px; font-size:13px; line-height:1.55;
+       box-shadow:0 8px 28px rgba(0,0,0,.32); display:none; pointer-events:none; }
+#tip .tip-ten { font-weight:700; color:#ffd54f; margin-bottom:5px; }
+#tip .tip-ct { font-style:italic; color:#b0bec5; margin-bottom:5px; }
+#tip .tip-mau { color:#90a4ae; font-size:12px; margin-top:5px; }
+#tip .hao-fig { display:flex; flex-direction:column; gap:3px; width:118px; margin-bottom:9px; }
+#tip .hao { display:flex; gap:11px; height:8px; }
+#tip .hao span { flex:1; background:#ff6f52; border-radius:1px; }
+.loading { color:#90a4ae; font-size:14px; padding:20px 2px; }
+
+@media print {
+  body { background:#fff; }
+  .no-print { display:none !important; }
+  .wrap { max-width:none; padding:0; }
+  .day { break-inside: avoid; border-color:#ccc; }
+  .day > .head { background:#eee !important; }
+  .day.today { border-color:#ccc !important; box-shadow:none !important; }
+  .day.today > .head { background:#eee !important; }
+  .gio.next { box-shadow:none !important; }
+  .qn, .lt { border-bottom:none !important; }
+  .badge, .gio.top1 .time, .gio.top2 .time, .gio.hv, .swatch,
+  .banner, .day.today > .head, .today-tag {
+       -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}

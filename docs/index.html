@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Giờ tốt Dịch lý</title>
+<meta name="theme-color" content="#13a923">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Giờ tốt">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>Giờ tốt theo Dịch lý Việt Nam</h1>
+  <div class="sub">Chọn khoảng ngày để xem các giờ có thể động dụng.</div>
+
+  <div class="card no-print">
+    <div class="chips" id="chips"></div>
+    <form class="row" id="form-range">
+      <div>
+        <label>Từ ngày</label>
+        <input type="date" id="r-tu">
+      </div>
+      <div>
+        <label>Đến ngày</label>
+        <input type="date" id="r-den">
+      </div>
+      <button type="submit">Xem</button>
+    </form>
+    <div class="hint">
+      • Xem <b>1 ngày</b>: để <i>Từ ngày</i> = <i>Đến ngày</i>.<br>
+      • Xem <b>cả tháng</b>: chọn từ ngày 1 đến ngày cuối tháng.<br>
+      • Hoặc chọn một khoảng bất kỳ (tối đa 1 năm).
+    </div>
+  </div>
+
+  <div class="sub no-print" style="margin-top:22px">Hoặc tìm một giờ cụ thể.</div>
+  <div class="card no-print">
+    <form class="row" id="form-find">
+      <div style="flex:1 1 220px">
+        <label>Tìm giờ (cặp quẻ hoặc một quẻ)</label>
+        <input type="text" id="f-q" placeholder="Bí - Di   hoặc   Đỉnh" style="width:100%">
+      </div>
+      <div>
+        <label>Từ ngày</label>
+        <input type="date" id="f-tu">
+      </div>
+      <div>
+        <label>Đến ngày</label>
+        <input type="date" id="f-den">
+      </div>
+      <button type="submit">Tìm</button>
+    </form>
+    <div class="hint">
+      • Gõ <b>cặp quẻ</b> (vd <b>Bí - Di</b>) để tìm đúng cặp đó, hoặc <b>một quẻ</b>
+        (vd <b>Đỉnh</b>) để tìm mọi giờ có quẻ đó.
+    </div>
+  </div>
+
+  <div id="err" class="err"></div>
+  <div id="results"></div>
+
+  <div id="tip" class="no-print"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

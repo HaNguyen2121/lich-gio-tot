@@ -198,7 +198,7 @@ def render_index(error=None):
 <div class="card">
   <form class="row" action="/tim" method="get">
     <div style="flex:1 1 220px">
-      <label>🔍 Tìm giờ (cặp quẻ hoặc một quẻ)</label>
+      <label>Tìm giờ (cặp quẻ hoặc một quẻ)</label>
       <input type="text" name="q" placeholder="Bí - Di   hoặc   Đỉnh" style="width:100%">
     </div>
     <div>
