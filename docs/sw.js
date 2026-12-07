@@ -1,6 +1,6 @@
 /* Service worker: cache app shell + dữ liệu đã xem -> chạy offline.
    Đổi CACHE (vd v2) mỗi khi cập nhật code/dữ liệu để buộc làm mới. */
-var CACHE = 'giotot-v1';
+var CACHE = 'giotot-v2';
 var SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',

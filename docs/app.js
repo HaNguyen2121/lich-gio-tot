@@ -419,7 +419,7 @@ function init() {
     fetch('data/reference.json').then(function (r) { return r.json(); })
   ]).then(function (res) {
     MANIFEST = res[0]; DICHTUONG = res[1].dichtuong; LUCTHU = res[1].lucthu;
-    doRange(isoOf(first), isoOf(last));          // mặc định: tháng này
+    // Không tự hiển thị kết quả — chờ người dùng chọn khoảng/tìm.
   }).catch(function () {
     document.getElementById('results').innerHTML =
       '<div class="empty">Chưa tải được dữ liệu. Kiểm tra kết nối rồi mở lại.</div>';
