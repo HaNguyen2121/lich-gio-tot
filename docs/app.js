@@ -427,6 +427,11 @@ function init() {
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(function () {});
+    // Khi service worker mới chiếm quyền -> tự tải lại 1 lần để dùng bản mới nhất
+    var reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (reloaded) return; reloaded = true; window.location.reload();
+    });
   }
 }
 
