@@ -3,7 +3,7 @@
      mạng, offline thì dùng bản cache. Nhờ vậy cập nhật hiện ngay, không kẹt bản cũ.
    - Dữ liệu nặng & ít đổi (data/*.json, icons/*): CACHE-FIRST -> nhanh + offline.
    Đổi CACHE (vd v4) mỗi khi muốn dọn sạch cache cũ. */
-var CACHE = 'giotot-v3';
+var CACHE = 'giotot-v4';
 var SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'data/manifest.json', 'data/reference.json'

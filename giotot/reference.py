@@ -68,7 +68,9 @@ REFERENCE = {
             ("Nhu", "Thái"),
             ("Tỷ", "Tụy"),
         ],
-        "top2": [],
+        "top2": [
+            ("Tỷ", "Quan"),      # vutrungu ghi "QUAN" (觀, không dấu); cặp Tỷ trước = Ngày Thủy
+        ],
     },
     "Địa": {
         "top1": [
